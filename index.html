@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Girly Devil</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M20 90 L50 10 L80 90 Z' fill='%23d0142f'/></svg>">
+<style>html,body{margin:0;background:#050304}</style>
+<link rel="stylesheet" href="/src/style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600&family=Pirata+One&display=swap" rel="stylesheet">
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <canvas id="game"></canvas>
+    <canvas id="maze3d"></canvas>
+    <canvas id="rite3d"></canvas>
+    <div id="maze-fx"></div>
+    <div id="hud" class="hidden">
+      <div class="pill" id="hud-level">Level 1</div>
+      <div class="pill-row">
+        <div class="pill" id="hud-deaths">0 deaths</div>
+        <div class="pill" id="hud-time">0.0s</div>
+        <div class="pill" id="hud-hearts">0/0 souls</div>
+        <div class="pill hidden" id="hud-mood">Controls reversed</div>
+        <div class="pill stamina hidden" id="hud-stamina"><i></i></div>
+      </div>
+      <button class="pill btn-pause" id="hud-pause" data-action="pause">❚❚</button>
+    </div>
+    <div id="bubble"><span class="bubble-face"></span><span id="bubble-text"></span></div>
+    <div id="screens"></div>
+    <div id="touch" class="hidden">
+      <div class="t-left"><button data-key="left">◀</button><button data-key="right">▶</button></div>
+      <div class="t-right"><button data-key="jump">▲</button></div>
+    </div>
+  </div>
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

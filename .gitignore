@@ -1,0 +1,9 @@
+node_modules
+dist
+.env
+.env.*
+!.env.example
+emails/preview
+*.local
+.claude/settings.local.json
+tests/output
