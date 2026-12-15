@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "setup:supabase": "node --env-file=.env scripts/setup-supabase.mjs",
     "emails:preview": "node scripts/preview-emails.mjs",
+    "test:leaderboard": "node --test tests/leaderboard.mjs",
     "test:smoke": "node tests/smoke.mjs"
   },
   "dependencies": {
@@ -19,6 +20,7 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "pg": "^8.23.1",
     "playwright-core": "^1.65.2",
     "vite": "^8.4.2"
   }
