@@ -156,8 +156,8 @@ i.soul{display:inline-block;width:.55em;height:.55em;background:var(--accent2);t
 /* touch */
 #touch{position:absolute;left:0;right:0;bottom:max(1em,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end;padding:0 max(1.2em,env(safe-area-inset-right)) 0 max(1.2em,env(safe-area-inset-left));pointer-events:none;z-index:5}
 #touch .t-left{display:flex;gap:.5em;pointer-events:auto;touch-action:none}
-#touch button{pointer-events:none;width:4em;height:4em;border:1px solid rgba(255,255,255,.22);border-radius:.6em;background:rgba(0,0,0,.14);font-size:1.4em;color:rgba(255,255,255,.7);touch-action:none;transition:background .08s,border-color .08s}
-#touch .t-right button{pointer-events:auto;width:4.6em;height:4.6em;border-radius:50%}
+#touch button{pointer-events:none;width:3.4em;height:3.4em;border:1px solid rgba(255,255,255,.22);border-radius:.6em;background:rgba(0,0,0,.14);font-size:1.4em;color:rgba(255,255,255,.7);touch-action:none;transition:background .08s,border-color .08s}
+#touch .t-right button{pointer-events:auto;width:3.9em;height:3.9em;border-radius:50%}
 #touch button.on{background:rgba(208,20,47,.35);border-color:var(--accent);color:#fff}
 
 /* dev toasts */

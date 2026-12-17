@@ -27,7 +27,8 @@ export const Game = (() => {
   const input = { left: false, right: false, jump: false, jumpBuf: 0 };
   const hooks = { hud() {}, say() {}, death() {}, win() {}, dev() {}, fake() {}, secret() {} };
   let avatar = Avatar.preset('girl');
-  const settings = { shake: true };
+  // aura: a soft light behind the player, so she stays easy to find on a small screen
+  const settings = { shake: true, aura: false };
   let ghost = null; // best run from the leaderboard: { name, p: [x,y,face,air,run*10, ...] } at 15 fps
 
   // ---------- lifecycle ----------
@@ -817,6 +818,11 @@ export const Game = (() => {
   function drawPlayer(c) {
     const p = L.p, th = Themes.get(); if (p.dead) return;
     p.blinkT -= 1 / 60; let blink = false; if (p.blinkT < 0) { blink = true; if (p.blinkT < -0.12) p.blinkT = 2 + Math.random() * 3; }
+    if (settings.aura) {
+      const ax = p.x + p.w / 2, ay = p.y + p.h / 2, g = c.createRadialGradient(ax, ay, 2, ax, ay, 34);
+      g.addColorStop(0, th.accent2 + '70'); g.addColorStop(1, th.accent2 + '00');
+      c.fillStyle = g; c.fillRect(ax - 34, ay - 34, 68, 68);
+    }
     c.save();
     if (L.gdir > 0) c.translate(p.x + p.w / 2, p.y + p.h); else { c.translate(p.x + p.w / 2, p.y); c.scale(1, -1); }
     Avatar.draw(c, avatar, 0, 1, 0.74, { t: L.t, run: Math.min(1, Math.abs(p.vx) / P.run), air: !p.onGround, face: p.face, sx: p.sx, sy: p.sy, blink, rim: th.accent2 });

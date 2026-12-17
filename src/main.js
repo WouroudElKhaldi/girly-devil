@@ -210,10 +210,13 @@ function resize(force) {
   if (key === laidOut && !force) return;
   laidOut = key;
   stage.classList.toggle('tall', tall); stage.classList.toggle('short', short);
-  setViewHeight(short && playing ? 400 : 544);
-  setViewWidth(tall ? Math.round(VH * W / H) : Math.round(Math.max(720, Math.min(1400, VH * W / H))));
+  // A phone held sideways sees less of the level, so the character is big enough to see.
+  const zoom = short && playing;
+  setViewHeight(zoom ? 260 : 544);
+  setViewWidth(tall || zoom ? Math.round(VH * W / H) : Math.round(Math.max(720, Math.min(1400, VH * W / H))));
   const s = Math.min(W / VW, H / VH), dpr = Math.min(devicePixelRatio || 1, 2);
-  const font = tall ? Math.min(18, Math.max(13, W / 26)) : short ? Math.max(16 * s, 13) : 16 * s;
+  // Words and buttons keep their size when a level is zoomed in.
+  const font = tall ? Math.min(18, Math.max(13, W / 26)) : short ? Math.max(16 * Math.min(W / 720, H / 544), 13) : 16 * s;
   stage.style.width = VW * s + 'px'; stage.style.height = VH * s + 'px'; stage.style.fontSize = font + 'px';
   canvas.style.width = VW * s + 'px'; canvas.style.height = VH * s + 'px';
   canvas.width = Math.round(VW * s * dpr); canvas.height = Math.round(VH * s * dpr);
@@ -680,7 +683,7 @@ async function tryVerified() {
 }
 function startVerifyPoll() { stopVerifyPoll(); verifyPoll = setInterval(() => { if (view === 'verify') tryVerified(); else stopVerifyPoll(); }, 4000); }
 function stopVerifyPoll() { clearInterval(verifyPoll); verifyPoll = null; }
-function applySettings() { const s = Store.save.settings; Sound.setSfx(s.sfx); Sound.setMusic(s.music); Game.settings.shake = s.shake; }
+function applySettings() { const s = Store.save.settings; Sound.setSfx(s.sfx); Sound.setMusic(s.music); Game.settings.shake = s.shake; Game.settings.aura = coarse; }
 function onLogin() { Store.save.avatar = Avatar.sanitize(Store.save.avatar); Themes.set(Store.save.theme); Game.setAvatar(Store.save.avatar); applySettings(); Game.markDirty(); toMenu(); devToast(`Welcome${Store.user.guest ? '' : ' back'}, ${esc(Store.user.name)}. I made it harder since last time.`); }
 
 // ---------- loop ----------
