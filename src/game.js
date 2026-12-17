@@ -4,9 +4,11 @@ import { Avatar } from './avatar.js';
 import { Themes } from './themes.js';
 import { getLevel } from './levels.js';
 
-export const TS = 32, VH = 544;
-export let VW = 960;
+export const TS = 32;
+// How much of the level is in view. A phone held sideways sees a little less of it, so everything on it is bigger.
+export let VH = 544, VW = 960;
 export function setViewWidth(w) { VW = w; }
+export function setViewHeight(h) { VH = h; }
 const P = { run: 230, accG: 2800, accA: 1900, jump: 640, gUp: 2000, gCut: 4400, gDown: 2300, maxFall: 860, spring: 1000, coyote: 0.1, buffer: 0.13 };
 export const DIFFS = {
   easy: { id: 'easy', rank: 0, name: 'Easy', emoji: '', speed: 0.8, popDelay: 0.35, fallDelay: 0.55, warn: 0.5, checkpoints: true },

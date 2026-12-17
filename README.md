@@ -22,8 +22,16 @@ A cute platform game that wants to trick you. The floor drops, the door moves, a
   <img src="docs/screenshots/labyrinth-laptop.webp" width="88%" alt="The Labyrinth, in 3D on a laptop" />
 </p>
 
+On a phone: the menus fit the phone held upright, and levels are played sideways, full screen, with touch controls.
+
 <p align="center">
-  <img src="docs/screenshots/menu-phone.webp" width="60%" alt="The menu on a phone held sideways" />
+  <img src="docs/screenshots/menu-phone.webp" width="27%" alt="The menu on a phone held upright" />
+  &nbsp;
+  <img src="docs/screenshots/map-phone.webp" width="27%" alt="The map of the story, running down the phone" />
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/level-phone.webp" width="70%" alt="A level on a phone held sideways, with the touch controls" />
 </p>
 
 ## Run it

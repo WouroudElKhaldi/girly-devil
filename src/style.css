@@ -154,9 +154,11 @@ h1.logo{font-family:var(--goth);font-weight:400;font-size:5.4em;line-height:.9;c
 i.soul{display:inline-block;width:.55em;height:.55em;background:var(--accent2);transform:rotate(45deg);box-shadow:0 0 .6em var(--accent);margin:0 .15em .05em}
 
 /* touch */
-#touch{position:absolute;left:0;right:0;bottom:1em;display:flex;justify-content:space-between;padding:0 1.2em;pointer-events:none}
-#touch button{pointer-events:auto;width:4em;height:4em;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);font-size:1.4em;color:rgba(255,255,255,.8);margin:0 .25em;touch-action:none}
-#touch button:active,#touch button.on{background:rgba(255,255,255,.15)}
+#touch{position:absolute;left:0;right:0;bottom:max(1em,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end;padding:0 max(1.2em,env(safe-area-inset-right)) 0 max(1.2em,env(safe-area-inset-left));pointer-events:none;z-index:5}
+#touch .t-left{display:flex;gap:.5em;pointer-events:auto;touch-action:none}
+#touch button{pointer-events:none;width:4em;height:4em;border:1px solid rgba(255,255,255,.22);border-radius:.6em;background:rgba(0,0,0,.14);font-size:1.4em;color:rgba(255,255,255,.7);touch-action:none;transition:background .08s,border-color .08s}
+#touch .t-right button{pointer-events:auto;width:4.6em;height:4.6em;border-radius:50%}
+#touch button.on{background:rgba(208,20,47,.35);border-color:var(--accent);color:#fff}
 
 /* dev toasts */
 .dev-toast{position:absolute;right:1.2em;bottom:1.2em;max-width:24em;background:rgba(6,8,6,.92);color:#c9f5c9;font-family:ui-monospace,Consolas,monospace;font-size:.8em;padding:.75em 1em;border:1px solid rgba(120,255,140,.18);border-left:2px solid #5fd36f;box-shadow:0 .6em 2em rgba(0,0,0,.6)}
@@ -279,3 +281,90 @@ body.ready #stage{opacity:1}
 .mcard .mbar u{top:auto;bottom:.6em}
 .mcard.feat span{font-size:1.7em;line-height:1}
 .mcard span{font-size:.9em;letter-spacing:.08em}.mcard.feat span{font-size:1.7em;letter-spacing:.02em}
+
+/* ---------- phones ---------- */
+.panel{max-width:94%}
+.map-in{position:absolute;inset:0}
+.map{touch-action:pan-y}
+.panel,.wardrobe .opts{touch-action:pan-y}
+/* on a touch screen the dev's notes sit between the thumbs, never on the jump button */
+body.touch .dev-toast{left:0;right:0;margin:0 auto;width:max-content;max-width:min(24em,44%);bottom:1.4em}
+
+/* turn the phone */
+#turn{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8em;padding:2em;text-align:center;
+  background:radial-gradient(ellipse at 50% 40%,#2a0509,#050304 70%);color:var(--ink);font-family:var(--sans);font-size:16px}
+#turn b{font-family:var(--serif);font-size:1.25em;letter-spacing:.14em;text-transform:uppercase}
+#turn span{color:var(--muted);font-style:italic}
+#turn button{margin-top:1.2em;background:none;border:1px solid var(--line);color:var(--muted);font-family:var(--serif);letter-spacing:.16em;text-transform:uppercase;font-size:.8em;padding:.8em 1.4em}
+.turn-phone{width:3.2em;height:5.4em;border:2px solid var(--accent);border-radius:.6em;box-shadow:0 0 1.4em var(--glow);margin-bottom:.6em;animation:turnIt 2.4s ease-in-out infinite}
+@keyframes turnIt{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+
+/* held upright: menus fill the screen, in one column */
+#stage.tall .title-screen{flex-direction:column;justify-content:flex-start;gap:1em;padding:max(2.2em,env(safe-area-inset-top)) 1.2em 1.6em;overflow-y:auto;touch-action:pan-y;
+  background:linear-gradient(180deg,rgba(0,0,0,.78),rgba(0,0,0,.45) 55%,rgba(0,0,0,.7))}
+#stage.tall .ts-left{min-width:0;justify-content:flex-start}
+#stage.tall .title-screen h1.logo{font-size:3.4em}
+#stage.tall .tagline{margin:.2em 0 .9em .2em;letter-spacing:.28em}
+#stage.tall .mcards{grid-template-columns:1fr 1fr;grid-auto-rows:5.4em;gap:.55em;margin:.2em 0 1.2em}
+#stage.tall .mcard span,#stage.tall .mcard em{white-space:normal}
+#stage.tall .mcard em,#stage.tall .mcard small{font-size:.66em}
+#stage.tall .mcard .mbar u{display:none}
+#stage.tall .mcard.feat span{font-size:1.5em}
+#stage.tall .menu-sub{flex-wrap:wrap;gap:.9em 1.4em}
+#stage.tall .menu-sub button{font-size:.82em;padding:.35em 0}
+#stage.tall .ts-right{flex-direction:row;justify-content:flex-start;gap:1em;padding:0;order:-1;position:absolute;right:.6em;top:max(.4em,env(safe-area-inset-top))}
+#stage.tall .ts-right .preview{width:5.6em;height:7.2em}
+#stage.tall .ts-right .who{display:none}
+#stage.tall .diff-pills button{padding:.85em 1.15em}
+#stage.tall .map-head{flex-wrap:wrap;gap:.7em 1em;padding:max(1em,env(safe-area-inset-top)) 1.1em .6em}
+#stage.tall .map-head .mh-title{flex:1 1 100%;order:2}
+#stage.tall .map-head .diff-pills{margin-left:auto}
+#stage.tall .map-head h2{font-size:1.3em}
+#stage.tall .map{margin:0 .4em .6em;overflow-y:auto;overflow-x:hidden}
+#stage.tall .gate{width:2.8em;height:3.4em;border-radius:1.4em 1.4em .15em .15em}
+#stage.tall .node.boss .gate{width:3.3em;height:4em;border-radius:1.65em 1.65em .15em .15em}
+#stage.tall .lab{position:absolute;top:50%;transform:translateY(-50%);width:9.5em;align-items:flex-start;text-align:left;left:calc(100% + .7em)}
+#stage.tall .node[data-side="r"] .lab{left:auto;right:calc(100% + .7em);align-items:flex-end;text-align:right}
+#stage.tall .lab .dsc{display:none}
+#stage.tall .panel{padding:1.3em 1.1em}
+#stage.tall .panel.wide{width:94%}
+#stage.tall .wardrobe{flex-direction:column;gap:1em}
+#stage.tall .wardrobe .preview{width:8em;height:10.4em;align-self:center}
+#stage.tall .wardrobe .opts{max-height:none;overflow:visible;padding:0}
+#stage.tall .themes{grid-template-columns:1fr 1fr}
+#stage.tall .stats{gap:1.4em}
+#stage.tall .cause{grid-template-columns:7em 1fr 2em}
+#stage.tall .auth{width:25em}
+#stage.tall .term{min-width:0;font-size:.85em;padding:0 1em}
+#stage.tall .end-q h1{font-size:4em}
+
+/* held sideways: a short screen, bigger words */
+#stage.short .title-screen{padding:max(2.5%,env(safe-area-inset-top)) max(4%,env(safe-area-inset-right)) 2.5% max(4%,env(safe-area-inset-left))}
+#stage.short .title-screen h1.logo{font-size:3.2em}
+#stage.short .tagline{margin-bottom:.6em}
+#stage.short .ts-left{flex:1;min-width:0}
+#stage.short .mcards{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:4.6em;gap:.5em;margin:.2em 0 .9em}
+#stage.short .mcard span{white-space:normal;line-height:1.05}
+#stage.short .mcard em{display:none}
+#stage.short .who{flex-direction:column;gap:.15em}
+#stage.short .auth{padding:.9em 1.4em;gap:.4em}
+#stage.short .auth .brand{font-size:1.6em}
+#stage.short .lab{width:7.5em}
+#stage.short .lab .nm{font-size:.72em}
+#stage.short .lab .inf{font-size:.7em}
+#stage.short .mcard{padding:.6em .7em}
+#stage.short .mcard em,#stage.short .mcard small{font-size:.64em}
+#stage.short .mcard.feat span{font-size:1.45em}
+#stage.short .menu-sub{margin-bottom:.8em}
+#stage.short .ts-right{padding-bottom:1em}
+#stage.short .ts-right{flex:none}
+#stage.short .ts-right .preview{width:9em;height:11.5em}
+#stage.short .map-head{padding:max(.6em,env(safe-area-inset-top)) max(1.4em,env(safe-area-inset-right)) .2em max(1.4em,env(safe-area-inset-left))}
+#stage.short .map{margin:0 4em 1.2em}
+#stage.short .gate{width:2.8em;height:3.4em}
+#stage.short .node.boss .gate{width:3.3em;height:4em}
+#stage.short .wardrobe .preview{width:12em;height:15.6em}
+#stage.short .wardrobe .opts{max-height:17em}
+#stage.short #hud{top:max(.6em,env(safe-area-inset-top));left:max(1em,env(safe-area-inset-left));right:max(1em,env(safe-area-inset-right))}
+#stage.short .pill-row{gap:1em}
+#stage.short .btn-pause{padding:.55em .9em;font-size:.9em}

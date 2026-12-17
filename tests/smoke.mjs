@@ -15,9 +15,9 @@ let missing404 = 0;
 page.on('console', m => { if (m.type() !== 'error' || /fonts\.g/.test(m.text())) return; if (/status of 404/.test(m.text())) { missing404++; return; } errors.push(`[console] ${m.text()}`); });
 
 // menu flow
-await page.goto(BASE);
+await page.goto(BASE, { waitUntil: 'domcontentloaded' });
 await page.evaluate(() => localStorage.clear());
-await page.reload();
+await page.reload({ waitUntil: 'domcontentloaded' });
 await page.click('[data-act="guest"]');
 await page.click('[data-act="worlds"]');
 await page.click('[data-act="world"][data-v="0"]');
@@ -27,7 +27,7 @@ console.log('menu flow ok:', await page.textContent('#hud-level'));
 
 for (const lv of levels) {
   const before = errors.length;
-  await page.goto(`${BASE}?play=${lv}`);
+  await page.goto(`${BASE}?play=${lv}`, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(500);
   if (/^(maze|procession|bellfry)/.test(lv)) { await page.waitForTimeout(1500); await page.keyboard.down('KeyW'); await page.waitForTimeout(1500); await page.keyboard.up('KeyW'); }
   await page.keyboard.down('ArrowRight');

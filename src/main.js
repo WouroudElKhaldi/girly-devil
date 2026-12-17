@@ -5,7 +5,7 @@ import { Themes } from './themes.js';
 import { WORLDS, levelCount, getLevel, dayIndex, newGauntlet } from './levels.js';
 import { Store, defaultSave } from './store.js';
 import * as Cloud from './cloud.js';
-import { Game, DIFFS, VW, VH, setViewWidth } from './game.js';
+import { Game, DIFFS, VW, VH, setViewWidth, setViewHeight } from './game.js';
 
 const $ = s => document.querySelector(s);
 const stage = $('#stage'), canvas = $('#game'), ctx = canvas.getContext('2d');
@@ -199,18 +199,47 @@ async function fillBoard(id, diff) {
 };
 
 // ---------- layout ----------
-function resize() {
-  setViewWidth(Math.round(Math.max(720, Math.min(1400, VH * innerWidth / innerHeight))));
-  const s = Math.min(innerWidth / VW, innerHeight / VH), dpr = Math.min(devicePixelRatio || 1, 2);
-  stage.style.width = VW * s + 'px'; stage.style.height = VH * s + 'px'; stage.style.fontSize = 16 * s + 'px';
+const coarse = matchMedia('(pointer: coarse)').matches;
+let laidOut = '';
+// Levels are made for a wide screen, so a level always gets one. The menus also fit an upright phone ("tall"),
+// and on a phone held sideways ("short") the words are made bigger so they stay readable.
+function resize(force) {
+  const W = innerWidth, H = innerHeight, playing = E().active;
+  const tall = H > W && !playing, short = coarse && !tall && H < 560;
+  const key = [W, H, tall, short, playing, devicePixelRatio].join();
+  if (key === laidOut && !force) return;
+  laidOut = key;
+  stage.classList.toggle('tall', tall); stage.classList.toggle('short', short);
+  setViewHeight(short && playing ? 400 : 544);
+  setViewWidth(tall ? Math.round(VH * W / H) : Math.round(Math.max(720, Math.min(1400, VH * W / H))));
+  const s = Math.min(W / VW, H / VH), dpr = Math.min(devicePixelRatio || 1, 2);
+  const font = tall ? Math.min(18, Math.max(13, W / 26)) : short ? Math.max(16 * s, 13) : 16 * s;
+  stage.style.width = VW * s + 'px'; stage.style.height = VH * s + 'px'; stage.style.fontSize = font + 'px';
   canvas.style.width = VW * s + 'px'; canvas.style.height = VH * s + 'px';
   canvas.width = Math.round(VW * s * dpr); canvas.height = Math.round(VH * s * dpr);
   K = s * dpr; Game.markDirty();
   for (const id of ['#maze3d', '#rite3d']) { const mz = $(id); mz.style.width = VW * s + 'px'; mz.style.height = VH * s + 'px'; }
   if (Maze) Maze.resize(Math.round(VW * s), Math.round(VH * s), dpr);
   if (Rite) Rite.resize(Math.round(VW * s), Math.round(VH * s), dpr);
+  turnCheck();
 }
-addEventListener('resize', resize);
+addEventListener('resize', () => resize());
+
+// An upright phone in a level: ask to turn it, and hold the level still until it is turned.
+let turnHeld = false;
+function turnCheck() {
+  const need = coarse && innerHeight > innerWidth && E().active;
+  $('#turn').classList.toggle('hidden', !need);
+  if (need && !turnHeld && view === null) { turnHeld = true; E().pause(true); }
+  else if (!need && turnHeld) { turnHeld = false; if (view === null) E().pause(false); }
+}
+// On a phone a level goes full screen, turned sideways where the browser allows it (Android; not iPhone Safari).
+function goFull() {
+  if (!coarse || document.fullscreenElement || !document.fullscreenEnabled) return;
+  document.documentElement.requestFullscreen({ navigationUI: 'hide' })
+    .then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'))
+    .catch(() => {});
+}
 
 // ---------- input ----------
 const KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'jump', KeyW: 'jump', Space: 'jump', KeyZ: 'jump' };
@@ -229,12 +258,28 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { if (KEYS[e.code]) press(KEYS[e.code], false); });
 addEventListener('blur', () => { Game.input.left = Game.input.right = Game.input.jump = false; });
-document.querySelectorAll('#touch [data-key]').forEach(b => {
-  const k = b.dataset.key;
-  b.addEventListener('pointerdown', e => { e.preventDefault(); Sound.init(); b.classList.add('on'); press(k, true); });
-  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, () => { b.classList.remove('on'); press(k, false); });
-});
-if (matchMedia('(pointer: coarse)').matches) $('#touch').classList.remove('hidden');
+// Left and right share one pad: slide the thumb across it to change direction without lifting it.
+const pad = $('#touch .t-left'), padKeys = [...pad.querySelectorAll('[data-key]')];
+let padFinger = null;
+function padAt(x) {
+  const r = pad.getBoundingClientRect(), k = x < r.left + r.width / 2 ? 'left' : 'right';
+  for (const b of padKeys) { const on = b.dataset.key === k; b.classList.toggle('on', on); press(b.dataset.key, on); }
+}
+function padUp() { padFinger = null; for (const b of padKeys) { b.classList.remove('on'); press(b.dataset.key, false); } }
+pad.addEventListener('pointerdown', e => { e.preventDefault(); Sound.init(); padFinger = e.pointerId; pad.setPointerCapture(e.pointerId); padAt(e.clientX); });
+pad.addEventListener('pointermove', e => { if (e.pointerId === padFinger) padAt(e.clientX); });
+for (const ev of ['pointerup', 'pointercancel']) pad.addEventListener(ev, e => { if (e.pointerId === padFinger) padUp(); });
+const jumpBtn = $('#touch [data-key="jump"]');
+jumpBtn.addEventListener('pointerdown', e => { e.preventDefault(); Sound.init(); jumpBtn.setPointerCapture(e.pointerId); jumpBtn.classList.add('on'); press('jump', true); });
+for (const ev of ['pointerup', 'pointercancel']) jumpBtn.addEventListener(ev, () => { jumpBtn.classList.remove('on'); press('jump', false); });
+document.body.classList.toggle('touch', coarse);
+$('#turn [data-turn="menu"]').addEventListener('click', () => { Sound.init(); turnHeld = false; toMenu(); });
+// The buttons only show while a level is being played: on menus they would only cover things.
+function syncTouch() {
+  const on = coarse && E().active && view === null;
+  $('#touch').classList.toggle('hidden', !on);
+  if (!on) { padUp(); jumpBtn.classList.remove('on'); press('jump', false); }
+}
 
 // ---------- screens ----------
 const diffPills = () => `<div class="row diff-pills center">${Object.values(DIFFS).map(d => `<button data-act="diff" data-v="${d.id}" class="${Store.save.difficulty === d.id ? 'on' : ''}">${d.name}</button>`).join('')}</div>`;
@@ -261,20 +306,27 @@ function roadSegs(pts) {
   });
 }
 function mapScreen({ title, back, sub, pts, nodes }) {
+  // Upright, the road runs down the screen instead of across it, and scrolls when it is long.
+  const tall = stage.classList.contains('tall');
+  if (tall) {
+    const ys = pts.map(p => p[1]), lo = Math.min(...ys), hi = Math.max(...ys);
+    pts = pts.map(([x, y]) => [26 + ((y - lo) / (hi - lo || 1)) * 48, 4 + ((x - 5) / 90) * 92]);
+  }
   const segs = roadSegs(pts);
+  const inH = tall ? ` style="height:${nodes.length * 4.6}em"` : '';
   const firstOpen = nodes.findIndex(n => n.state !== 'done');
   return `<div class="map-screen">
     <header class="map-head stagger"><button class="back" data-act="${back}">‹ Back</button>
       <div class="mh-title"><h2>${title}</h2><div class="small">${sub}</div></div>${diffPills()}</header>
-    <div class="map">
+    <div class="map"><div class="map-in"${inH}>
       <svg class="road" viewBox="0 0 100 100" preserveAspectRatio="none">
         ${segs.map((d, i) => `<path d="${d}" class="${nodes[i].state === 'done' && nodes[i + 1].state === 'done' ? 'lit' : nodes[i].state === 'done' ? 'half' : ''}"/>`).join('')}
       </svg>
-      ${nodes.map((n, k) => `<button class="node stagger ${n.state} ${k === firstOpen ? 'next' : ''} ${n.boss ? 'boss' : ''}" data-act="${n.act}" data-v="${n.v}" ${n.idx !== undefined ? `data-idx="${n.idx}"` : ''} style="left:${pts[k][0]}%;top:${pts[k][1]}%">
+      ${nodes.map((n, k) => `<button class="node stagger ${n.state} ${k === firstOpen ? 'next' : ''} ${n.boss ? 'boss' : ''}" data-act="${n.act}" data-v="${n.v}" ${n.idx !== undefined ? `data-idx="${n.idx}"` : ''} style="left:${pts[k][0]}%;top:${pts[k][1]}%" data-side="${pts[k][0] > 50 ? 'r' : 'l'}">
         <span class="gate"><b>${n.num}</b>${n.state === 'done' ? '<i class="seal">✓</i>' : ''}</span>
         <span class="lab"><span class="nm">${esc(n.name)}</span>${n.info ? `<span class="inf">${n.info}</span>` : ''}${n.desc ? `<span class="dsc">${esc(n.desc)}</span>` : ''}</span>
       </button>`).join('')}
-    </div></div>`;
+    </div></div></div>`;
 }
 
 const SCREENS = {
@@ -433,6 +485,8 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 
 function show(name, data) {
   view = name;
+  document.querySelectorAll('.level-card').forEach(e => e.remove());
+  resize();
   screens.innerHTML = SCREENS[name](data);
   previews = [...screens.querySelectorAll('[data-preview]')];
   const panel = screens.querySelector('.panel');
@@ -450,6 +504,7 @@ function show(name, data) {
   const eng = E(), inGame = eng.active && (name === 'pause' || name === 'complete');
   $('#hud').classList.toggle('hidden', !eng.active || name === 'complete');
   eng.pause(inGame);
+  syncTouch();
   if (name === 'login') setTimeout(() => $('#f-name') && $('#f-name').focus(), 50);
   if (name === 'ending') runEnding();
 }
@@ -457,8 +512,10 @@ function hideScreens() {
   view = null; previews = [];
   gsap.to(screens.children, { opacity: 0, duration: 0.15, onComplete: () => { if (view === null) screens.innerHTML = ''; } });
   $('#hud').classList.remove('hidden');
+  syncTouch();
 }
 async function play(i) {
+  goFull();
   if (mode === 'maze') {
     await loadMaze();
     if (Rite) Rite.stop(); Game.stop(); Maze.start(i, Store.save.difficulty); Sound.music('maze');
@@ -481,6 +538,7 @@ async function play(i) {
     Sound.music(mode === 'secret' ? 'rite' : 'game');
   }
   hideScreens();
+  turnHeld = false; resize(true);
   gsap.fromTo('#hud > *', { y: -10, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.05, duration: 0.4, ease: 'power3.out' });
   levelCard(E().run.def);
 }

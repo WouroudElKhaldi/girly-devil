@@ -2,7 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#050304">
+<!-- added to a home screen, it opens full screen, without the browser bars -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Girly Devil</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M20 90 L50 10 L80 90 Z' fill='%23d0142f'/></svg>">
 <style>html,body{margin:0;background:#050304}</style>
@@ -35,6 +40,12 @@
       <div class="t-left"><button data-key="left">◀</button><button data-key="right">▶</button></div>
       <div class="t-right"><button data-key="jump">▲</button></div>
     </div>
+  </div>
+  <div id="turn" class="hidden" role="alert">
+    <div class="turn-phone"></div>
+    <b>Turn your phone sideways</b>
+    <span>Every floor here is wide. So is she.</span>
+    <button type="button" data-turn="menu">Main menu</button>
   </div>
 </div>
 <script type="module" src="/src/main.js"></script>
